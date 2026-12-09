@@ -17,18 +17,14 @@
       <img class="ed-brand-logo" src="assets/logo-paramantara.png" alt="Logo Paramantara">
       <div>
         <h1 class="ed-brand-title">Paramantara Studio</h1>
-        <p class="ed-brand-sub">Editor Tim &amp; Perorangan • DPM PPNS</p>
+        <p class="ed-brand-sub">Halaman Editing Perorangan • DPM PPNS</p>
       </div>
     </div>
     <div class="ed-header-actions">
       <div class="ed-save-pill">
         <span class="ed-save-dot"></span>
-        <span id="ed-save-text">Tersimpan lokal</span>
+        <span id="ed-save-text">Tersimpan otomatis</span>
       </div>
-      <span id="ed-user-pill" class="ed-user-pill" style="display:none;"></span>
-      <button id="btn-auth-open" type="button" class="ed-btn ed-btn--sm" style="display:none;">Login Tim</button>
-      <button id="btn-auth-logout" type="button" class="ed-btn ed-btn--sm" style="display:none;">Keluar</button>
-      <button id="btn-cloud-save-top" type="button" class="ed-btn ed-btn--gold">Simpan ke Cloud</button>
       <a class="ed-btn ed-btn--primary js-open-view-link" href="index.html?from=editor" target="_blank" rel="noopener noreferrer">
         Buka Halaman View ↗
       </a>
@@ -234,23 +230,16 @@
       <!-- TAB: PUBLISH -->
       <div id="tab-publish" class="ed-section">
         <div class="ed-card">
-          <h2 class="ed-card-title">Sinkronisasi Cloud &amp; Tim (Supabase)</h2>
-          <p class="ed-card-desc">Simpan perubahan ke database cloud agar anggota tim lain dapat mengedit bersama dan Halaman View publik langsung ter-update.</p>
-          <div id="ed-cloud-status" class="ed-cloud-status">Memeriksa status koneksi Supabase...</div>
-          <div class="ed-publish-actions">
-            <button id="btn-cloud-save" type="button" class="ed-btn ed-btn--gold">Simpan &amp; Publish ke Cloud</button>
-            <button id="btn-cloud-pull" type="button" class="ed-btn">Tarik Data Terbaru dari Cloud</button>
-            <button id="btn-copy-sql" type="button" class="ed-btn">Salin SQL Setup Supabase</button>
-          </div>
-        </div>
-
-        <div class="ed-card">
-          <h2 class="ed-card-title">Export Statis (Cadangan GitHub / Offline)</h2>
+          <h2 class="ed-card-title">Publikasikan ke Halaman View Publik</h2>
           <div class="ed-info-box">
-            Halaman View (<code>index.html</code>) otomatis membaca data terbaru dari Supabase. Namun jika ingin memperbarui data cadangan bawaan di repository GitHub, klik <strong>Download <code>data.js</code></strong> lalu timpa file <code>data.js</code>.
+            <strong>Cara kerja Editor Perorangan &rarr; Halaman View:</strong>
+            <ol>
+              <li>Saat ini semua perubahan Anda tersimpan otomatis di browser ini dan langsung terlihat di <strong>Halaman View (<code>index.html</code>)</strong> pada perangkat Anda.</li>
+              <li>Saat desain dan seluruh tautan sudah siap dibuka oleh mahasiswa PPNS secara publik (misal di-deploy ke GitHub Pages, Vercel, atau Netlify), klik <strong>Download <code>data.js</code></strong> di bawah lalu timpa file <code>data.js</code> di folder proyek Anda.</li>
+            </ol>
           </div>
           <div class="ed-publish-actions">
-            <button id="btn-download-datajs" type="button" class="ed-btn">Download data.js</button>
+            <button id="btn-download-datajs" type="button" class="ed-btn ed-btn--gold">Download data.js (Untuk Publish)</button>
             <a class="ed-btn ed-btn--primary js-open-view-link" href="index.html?from=editor" target="_blank" rel="noopener noreferrer">Lihat Halaman View ↗</a>
           </div>
         </div>
@@ -287,43 +276,11 @@
     </aside>
   </main>
 
-  <div id="ed-auth-gate" class="ed-auth-gate">
-    <div class="ed-auth-card">
-      <div class="ed-auth-logos">
-        <img src="assets/logo-paramantara.png" alt="Logo Paramantara">
-        <img src="assets/logo-dpm-ppns.png" alt="Logo DPM PPNS">
-      </div>
-      <h2 class="ed-auth-title">Login Tim Editor — Paramantara</h2>
-      <p class="ed-auth-sub">Masuk dengan akun pengurus DPM PPNS yang terdaftar di Supabase untuk mengedit dan mempublikasikan perubahan bersama tim.</p>
-      <div id="ed-auth-error" class="ed-auth-error"></div>
-      <form id="ed-auth-form">
-        <div class="ed-field">
-          <label class="ed-label" for="auth-email">Email Pengurus</label>
-          <input id="auth-email" class="ed-input" type="email" required placeholder="nama@ppns.ac.id" autocomplete="email">
-        </div>
-        <div class="ed-field">
-          <label class="ed-label" for="auth-password">Password</label>
-          <input id="auth-password" class="ed-input" type="password" required placeholder="Masukkan password" autocomplete="current-password">
-        </div>
-        <button id="btn-auth-submit" type="submit" class="ed-btn ed-btn--primary" style="width:100%;margin-top:6px;">
-          Masuk ke Studio
-        </button>
-      </form>
-      <div class="ed-auth-divider">atau</div>
-      <button id="btn-auth-offline" type="button" class="ed-btn" style="width:100%;">
-        Lanjut Edit Lokal Saja (Offline)
-      </button>
-    </div>
-  </div>
-
   <div id="pm-toast" class="pm-toast" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
   <script src="scripts/store.js"></script>
   <script src="scripts/view.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script src="scripts/cloud.js"></script>
   <script src="scripts/editor.js"></script>
 </body>
 </html>

@@ -32,9 +32,6 @@
   <script src="data.js"></script>
   <script src="scripts/store.js"></script>
   <script src="scripts/view.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script src="scripts/cloud.js"></script>
   <script>
     (function () {
       const root = document.getElementById("view-root");
@@ -114,7 +111,8 @@
         return null;
       }
 
-      function renderWithState(state) {
+      function renderCurrent() {
+        const state = loadDraftFromHash() || window.ParamantaraStore.loadState();
         document.title = (state.profile.title || "PARAMANTARA") + " — " + (state.profile.subtitle || "DPM PPNS");
         window.ParamantaraView.render(root, state, {
           onShareProfile: function () {
@@ -135,24 +133,7 @@
         });
       }
 
-      function renderCurrent() {
-        const state = loadDraftFromHash() || window.ParamantaraStore.loadState();
-        renderWithState(state);
-      }
-
       renderCurrent();
-
-      // Ambil konfigurasi publik terbaru dari Supabase (kecuali saat preview draft dari editor)
-      const isEditorPreview = window.location.search.indexOf("from=editor") !== -1 || Boolean(loadDraftFromHash());
-      if (!isEditorPreview && window.ParamantaraCloud && window.ParamantaraCloud.isConfigured()) {
-        window.ParamantaraCloud.fetchPublicConfig().then(function (res) {
-          if (res && res.ok && res.data) {
-            const merged = window.ParamantaraStore.mergeWithDefaults(res.data);
-            window.ParamantaraStore.saveState(merged);
-            renderWithState(merged);
-          }
-        });
-      }
 
       // Sinkronisasi real-time jika editor.html terbuka di tab lain
       window.addEventListener("storage", function (e) {
