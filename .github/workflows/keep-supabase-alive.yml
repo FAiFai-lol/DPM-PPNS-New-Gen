@@ -1,0 +1,23 @@
+name: Keep Supabase Active
+
+on:
+  schedule:
+    # Jalan otomatis setiap 3 hari pukul 02:00 UTC (09.00 WIB)
+    - cron: "0 2 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        run: |
+          status=$(curl -sS -o /tmp/resp.txt -w "%{http_code}" \
+            "https://uzjwenrvmjdafpqwwqhs.supabase.co/rest/v1/linktree_config?select=id&limit=1" \
+            -H "apikey: sb_publishable_rqz65HK6KmZ1M2_IRdpZSw_a-56AXZS")
+          echo "HTTP Status: $status"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            cat /tmp/resp.txt
+            exit 1
+          fi
+          echo "Supabase active ping succeeded."
