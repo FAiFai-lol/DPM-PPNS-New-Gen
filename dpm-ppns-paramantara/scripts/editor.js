@@ -34,6 +34,47 @@
     { value: "globe", label: "Website" }
   ];
 
+  const HIGHLIGHT_STYLE_OPTIONS = [
+    { value: "gold", label: "Bingkai & Kilau Aksen (Klasik)" },
+    { value: "filled", label: "Kartu Penuh Berwarna (CTA)" },
+    { value: "contrast", label: "Kontras Penuh (Teks Terbalik)" },
+    { value: "glow", label: "Bingkai Bercahaya (Glow)" },
+    { value: "pulse", label: "Denyut Perhatian (Pulse)" },
+    { value: "stripe", label: "Garis Aksen Kiri" }
+  ];
+
+  function buildHighlightControlHtml(item) {
+    const currentStyle = item.highlightStyle || "gold";
+    const optsHtml = HIGHLIGHT_STYLE_OPTIONS.map(function (opt) {
+      return (
+        '<option value="' +
+        opt.value +
+        '"' +
+        (currentStyle === opt.value ? " selected" : "") +
+        ">" +
+        opt.label +
+        "</option>"
+      );
+    }).join("");
+
+    return (
+      '<div class="ed-toggle-row" style="padding-top:6px;">' +
+      '<div><div class="ed-toggle-label">Sorot Utama (Highlight)</div><div class="ed-toggle-hint">Tonjolkan tautan ini dengan gaya khusus</div></div>' +
+      '<label class="ed-switch"><input type="checkbox" data-field="featured"' +
+      (item.featured ? " checked" : "") +
+      '><span class="ed-slider"></span></label>' +
+      "</div>" +
+      '<div class="ed-field" data-highlight-row="1" style="margin-top:8px;' +
+      (item.featured ? "" : "display:none;") +
+      '">' +
+      '<label class="ed-label">Gaya Sorotan</label>' +
+      '<select class="ed-select" data-field="highlightStyle">' +
+      optsHtml +
+      "</select>" +
+      "</div>"
+    );
+  }
+
   const previewTarget = document.getElementById("ed-preview-canvas");
   const savePillText = document.getElementById("ed-save-text");
   const toastEl = document.getElementById("pm-toast");
@@ -308,7 +349,8 @@
             "</div>" +
             '<div class="ed-subitems-list">' +
             subHtml +
-            "</div></div>";
+            "</div></div>" +
+            buildHighlightControlHtml(item);
         } else {
           bodyHtml =
             '<div class="ed-grid-2">' +
@@ -330,12 +372,7 @@
             iconSelectHtml +
             "</select></div>" +
             "</div>" +
-            '<div class="ed-toggle-row" style="padding-top:6px;">' +
-            '<div><div class="ed-toggle-label">Sorot Utama (Highlight Emas)</div><div class="ed-toggle-hint">Beri aksen bingkai emas</div></div>' +
-            '<label class="ed-switch"><input type="checkbox" data-field="featured"' +
-            (item.featured ? " checked" : "") +
-            '><span class="ed-slider"></span></label>' +
-            "</div>";
+            buildHighlightControlHtml(item);
         }
 
         const badgeLabel = isHeader
@@ -389,6 +426,15 @@
           state.links[idx][field] = inputEl.type === "checkbox" ? inputEl.checked : inputEl.value;
           if (field === "active") {
             cardEl.classList.toggle("is-inactive", !inputEl.checked);
+          }
+          if (field === "featured") {
+            if (inputEl.checked && !state.links[idx].highlightStyle) {
+              state.links[idx].highlightStyle = "gold";
+            }
+            const hlRow = cardEl.querySelector('[data-highlight-row="1"]');
+            if (hlRow) {
+              hlRow.style.display = inputEl.checked ? "" : "none";
+            }
           }
           commitChange(true);
         });

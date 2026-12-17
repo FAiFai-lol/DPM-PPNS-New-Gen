@@ -441,6 +441,126 @@ body {
   left: 125%;
 }
 
+/* Variasi: Kartu Penuh Berwarna (CTA) */
+.pm-link-card.is-featured.highlight-filled {
+  border-color: transparent;
+  color: #ffffff;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--pm-accent) 78%, #101828) 0%,
+    color-mix(in srgb, var(--pm-accent-2) 78%, #101828) 100%
+  );
+  box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--pm-accent) 48%, transparent);
+}
+
+.pm-link-card.is-featured.highlight-filled .pm-link-title,
+.pm-link-card.is-featured.highlight-filled .pm-link-more,
+.pm-link-card.is-featured.highlight-filled .pm-dropdown-chevron {
+  color: #ffffff;
+}
+
+.pm-link-card.is-featured.highlight-filled .pm-link-subtitle {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.pm-link-card.is-featured.highlight-filled .pm-link-icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.pm-link-card.is-featured.highlight-filled .pm-link-badge {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+/* Variasi: Kontras Penuh (Teks Terbalik) */
+.pm-link-card.is-featured.highlight-contrast {
+  border-color: var(--pm-text);
+  background: var(--pm-text);
+  color: var(--pm-surface);
+  box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--pm-text) 38%, transparent);
+}
+
+.pm-link-card.is-featured.highlight-contrast .pm-link-title,
+.pm-link-card.is-featured.highlight-contrast .pm-link-more,
+.pm-link-card.is-featured.highlight-contrast .pm-dropdown-chevron {
+  color: var(--pm-surface);
+}
+
+.pm-link-card.is-featured.highlight-contrast .pm-link-subtitle {
+  color: color-mix(in srgb, var(--pm-surface) 78%, transparent);
+}
+
+.pm-link-card.is-featured.highlight-contrast .pm-link-icon {
+  background: var(--pm-accent);
+  color: #ffffff;
+}
+
+.pm-link-card.is-featured.highlight-contrast .pm-link-badge {
+  background: color-mix(in srgb, var(--pm-surface) 16%, transparent);
+  border-color: color-mix(in srgb, var(--pm-surface) 32%, transparent);
+  color: var(--pm-surface);
+}
+
+/* Variasi: Bingkai Bercahaya (Glow) */
+.pm-link-card.is-featured.highlight-glow {
+  border: 1.5px solid var(--pm-accent);
+  background: color-mix(in srgb, var(--pm-accent) 7%, var(--pm-surface));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--pm-accent) 18%, transparent),
+    0 10px 28px -4px color-mix(in srgb, var(--pm-accent) 44%, transparent);
+}
+
+.pm-link-card.is-featured.highlight-glow:hover {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--pm-accent) 26%, transparent),
+    0 14px 32px -4px color-mix(in srgb, var(--pm-accent) 56%, transparent);
+}
+
+/* Variasi: Denyut Perhatian (Pulse) */
+.pm-link-card.is-featured.highlight-pulse {
+  border: 1.5px solid color-mix(in srgb, var(--pm-accent) 80%, transparent);
+}
+
+.pm-link-card.is-featured.highlight-pulse .pm-link-icon {
+  position: relative;
+  animation: pm-pulse-ring 2.2s infinite;
+}
+
+@keyframes pm-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pm-accent) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--pm-accent) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pm-accent) 0%, transparent);
+  }
+}
+
+/* Variasi: Garis Aksen Kiri */
+.pm-link-card.is-featured.highlight-stripe {
+  border: 1px solid color-mix(in srgb, var(--pm-accent) 40%, var(--pm-card-border));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--pm-accent) 14%, var(--pm-surface)) 0%,
+    var(--pm-surface) 45%
+  );
+  padding-left: 18px;
+}
+
+.pm-link-card.is-featured.highlight-stripe::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: linear-gradient(180deg, var(--pm-accent), var(--pm-accent-2));
+}
+
 .pm-link-icon {
   flex-shrink: 0;
   width: 40px;

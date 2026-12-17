@@ -131,6 +131,21 @@
           ? "elevation-glass"
           : "elevation-soft";
 
+    const HIGHLIGHT_STYLES = {
+      gold: "highlight-gold",
+      filled: "highlight-filled",
+      contrast: "highlight-contrast",
+      glow: "highlight-glow",
+      pulse: "highlight-pulse",
+      stripe: "highlight-stripe"
+    };
+
+    function getFeaturedClass(item) {
+      if (!item || !item.featured) return "";
+      const styleClass = HIGHLIGHT_STYLES[item.highlightStyle] || "highlight-gold";
+      return "is-featured " + styleClass;
+    }
+
     const openIds = container._pmOpenDropdowns || new Set();
     container._pmOpenDropdowns = openIds;
 
@@ -240,6 +255,8 @@
             btnShapeClass +
             " " +
             elevationClass +
+            " " +
+            getFeaturedClass(item) +
             '" data-action="toggle-dropdown" aria-expanded="' +
             (isOpen ? "true" : "false") +
             '">';
@@ -298,7 +315,7 @@
         }
 
         const safeUrl = sanitizeUrl(item.url);
-        const featuredClass = item.featured ? "is-featured" : "";
+        const featuredClass = getFeaturedClass(item);
         html +=
           '<a class="pm-link-card ' +
           btnShapeClass +
