@@ -69,6 +69,38 @@
       cardElevation: "flat",
       fontPair: "classic",
       showDecorOrbs: false
+    },
+    "crimson-maroon": {
+      name: "Maroon Elegance",
+      description: "Merah marun berwibawa dengan sentuhan gading dan emas hangat",
+      bgMode: "gradient",
+      bgPrimary: "#4A0E1B",
+      bgSecondary: "#270710",
+      surfaceColor: "#3C0D18",
+      textColor: "#FDF6F4",
+      mutedTextColor: "#DFC2C8",
+      accentColor: "#E0A85B",
+      accentSecondary: "#F0B6C2",
+      buttonStyle: "pill",
+      cardElevation: "glass",
+      fontPair: "paramantara",
+      showDecorOrbs: true
+    },
+    "deep-navy": {
+      name: "Biru Navy",
+      description: "Biru navy maritim mendalam yang tegas dengan aksen biru langit & emas",
+      bgMode: "gradient",
+      bgPrimary: "#0B1D3A",
+      bgSecondary: "#142F59",
+      surfaceColor: "#12284C",
+      textColor: "#F4F8FD",
+      mutedTextColor: "#B6C8E0",
+      accentColor: "#E5AE4E",
+      accentSecondary: "#6FB6F0",
+      buttonStyle: "rounded",
+      cardElevation: "glass",
+      fontPair: "modern",
+      showDecorOrbs: true
     }
   };
 
