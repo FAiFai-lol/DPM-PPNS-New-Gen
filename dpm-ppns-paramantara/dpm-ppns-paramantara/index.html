@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PARAMANTARA — DPM PPNS</title>
+  <link rel="icon" type="image/png" href="assets/logo-paramantara.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/theme.css?v=20261225b">
+</head>
+<body>
+  <div id="view-root" class="pm-page-shell"></div>
+
+  <div id="pm-modal-backdrop" class="pm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pm-modal-title">
+    <div class="pm-modal">
+      <div class="pm-modal-head">
+        <h2 id="pm-modal-title" class="pm-modal-title">Bagikan Tautan</h2>
+        <button id="pm-modal-close" class="pm-modal-close" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="pm-modal-url" class="pm-modal-url"></div>
+      <div class="pm-modal-actions">
+        <button id="pm-copy-btn" class="pm-modal-btn is-primary" type="button">Salin Tautan</button>
+        <a id="pm-wa-btn" class="pm-modal-btn" href="#" target="_blank" rel="noopener noreferrer">Kirim via WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="pm-toast" class="pm-toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js?v=20261225b"></script>
+  <script src="scripts/store.js?v=20261225b"></script>
+  <script src="scripts/view.js?v=20261225b"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=20261225b"></script>
+  <script src="scripts/cloud.js?v=20261225b"></script>
+  <script>
+    (function () {
+      const root = document.getElementById("view-root");
+      const toastEl = document.getElementById("pm-toast");
+      const modalBackdrop = document.getElementById("pm-modal-backdrop");
+      const modalTitle = document.getElementById("pm-modal-title");
+      const modalUrl = document.getElementById("pm-modal-url");
+      const modalClose = document.getElementById("pm-modal-close");
+      const copyBtn = document.getElementById("pm-copy-btn");
+      const waBtn = document.getElementById("pm-wa-btn");
+
+      let activeShareUrl = window.location.href;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("is-visible");
+        }, 2400);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            fallbackCopy(text);
+          });
+        }
+        fallbackCopy(text);
+        return Promise.resolve();
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function openShareModal(title, url) {
+        activeShareUrl = url || window.location.href;
+        modalTitle.textContent = title || "Bagikan Tautan";
+        modalUrl.textContent = activeShareUrl;
+        waBtn.href = "https://wa.me/?text=" + encodeURIComponent((title ? title + " - " : "") + activeShareUrl);
+        modalBackdrop.classList.add("is-open");
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("is-open");
+      }
+
+      modalClose.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", function (e) {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      copyBtn.addEventListener("click", function () {
+        copyText(activeShareUrl).then(function () {
+          showToast("Tautan berhasil disalin");
+          closeModal();
+        });
+      });
+
+      function loadDraftFromHash() {
+        try {
+          if (window.location.hash && window.location.hash.indexOf("#draft=") === 0) {
+            const encoded = window.location.hash.slice(7);
+            const json = decodeURIComponent(escape(atob(encoded)));
+            const parsed = JSON.parse(json);
+            return window.ParamantaraStore.mergeWithDefaults(parsed);
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function renderWithState(state) {
+        document.title = (state.profile.title || "PARAMANTARA") + " — " + (state.profile.subtitle || "DPM PPNS");
+        window.ParamantaraView.render(root, state, {
+          onShareProfile: function () {
+            const pageUrl = window.location.href.split("?")[0];
+            if (navigator.share) {
+              navigator.share({
+                title: state.profile.title + " — " + state.profile.subtitle,
+                text: state.profile.bio || "",
+                url: pageUrl
+              }).catch(function () {});
+            } else {
+              openShareModal("Bagikan Halaman " + (state.profile.title || "Paramantara"), pageUrl);
+            }
+          },
+          onShareLink: function (title, url) {
+            openShareModal(title, url);
+          }
+        });
+      }
+
+      function renderCurrent() {
+        const state = loadDraftFromHash() || window.ParamantaraStore.loadState();
+        renderWithState(state);
+      }
+
+      renderCurrent();
+
+      // Ambil konfigurasi publik terbaru dari Supabase (kecuali saat preview draft dari editor)
+      const isEditorPreview = window.location.search.indexOf("from=editor") !== -1 || Boolean(loadDraftFromHash());
+      if (!isEditorPreview && window.ParamantaraCloud && window.ParamantaraCloud.isConfigured()) {
+        window.ParamantaraCloud.fetchPublicConfig().then(function (res) {
+          if (res && res.ok && res.data) {
+            const merged = window.ParamantaraStore.mergeWithDefaults(res.data);
+            window.ParamantaraStore.saveState(merged);
+            renderWithState(merged);
+          }
+        });
+      }
+
+      // Sinkronisasi real-time jika editor.html terbuka di tab lain
+      window.addEventListener("storage", function (e) {
+        if (e.key === window.ParamantaraStore.STORAGE_KEY) {
+          renderCurrent();
+        }
+      });
+
+      // Jika dibuka langsung dari tombol preview editor (?from=editor), tampilkan tombol kembali
+      if (window.location.search.indexOf("from=editor") !== -1) {
+        const backBtn = document.createElement("a");
+        backBtn.href = "editor.html";
+        backBtn.className = "pm-back-editor-float";
+        backBtn.textContent = "← Kembali ke Editor";
+        document.body.appendChild(backBtn);
+      }
+    })();
+  </script>
+</body>
+</html>
