@@ -280,12 +280,85 @@
             html += '<div class="pm-dropdown-empty">Belum ada sub-tautan aktif.</div>';
           } else {
             subItems.forEach(function (sub) {
+              // Nested sub-dropdown (Level 2: misalnya Komisi 1-6 di dalam KOMISI, atau Biro di dalam BIRO)
+              if (Array.isArray(sub.items) && sub.items.length > 0) {
+                const subId = sub.id || sub.title || "subdd";
+                const subOpen = openIds.has(subId);
+                const nestedItems = sub.items.filter(function (c) {
+                  return c && c.active !== false;
+                });
+                html +=
+                  '<div class="pm-subdropdown' +
+                  (subOpen ? " is-open" : "") +
+                  '" data-dropdown-id="' +
+                  escapeHtml(subId) +
+                  '">';
+                html +=
+                  '<button type="button" class="pm-sublink-card pm-subdropdown-trigger ' +
+                  btnShapeClass +
+                  " " +
+                  elevationClass +
+                  '" data-action="toggle-subdropdown" aria-expanded="' +
+                  (subOpen ? "true" : "false") +
+                  '">';
+                html += '<span class="pm-sublink-body">';
+                html += '<span class="pm-sublink-title">' + escapeHtml(sub.title || "Sub-menu") + "</span>";
+                if (sub.subtitle) {
+                  html += '<span class="pm-sublink-subtitle">' + escapeHtml(sub.subtitle) + "</span>";
+                }
+                html += "</span>";
+                html += '<span class="pm-subdropdown-chevron" aria-hidden="true">' + ICONS.chevron + "</span>";
+                html += "</button>";
+                html += '<div class="pm-subdropdown-panel"><div class="pm-subdropdown-panel-inner"><div class="pm-subdropdown-list">';
+                nestedItems.forEach(function (child) {
+                  const rawChildUrl = String(child.url || "").trim();
+                  const childHasUrl = Boolean(rawChildUrl && rawChildUrl !== "#");
+                  const isInternalChild = childHasUrl && !/^(https?:|mailto:|tel:)/i.test(rawChildUrl);
+                  const childUrl = childHasUrl ? (isInternalChild ? rawChildUrl : sanitizeUrl(rawChildUrl)) : "";
+                  const childTag = childHasUrl ? "a" : "div";
+                  const childAttrs = childHasUrl
+                    ? ' href="' +
+                      escapeHtml(childUrl) +
+                      '"' +
+                      (isInternalChild ? "" : ' target="_blank" rel="noopener noreferrer"')
+                    : "";
+                  html +=
+                    "<" +
+                    childTag +
+                    ' class="pm-sublink-card ' +
+                    btnShapeClass +
+                    " " +
+                    elevationClass +
+                    (childHasUrl ? "" : " is-info") +
+                    '"' +
+                    childAttrs +
+                    ">";
+                  html += '<span class="pm-sublink-body">';
+                  html += '<span class="pm-sublink-title">' + escapeHtml(child.title || "Detail") + "</span>";
+                  if (child.subtitle) {
+                    html += '<span class="pm-sublink-subtitle">' + escapeHtml(child.subtitle) + "</span>";
+                  }
+                  html += "</span>";
+                  if (childHasUrl) {
+                    html += '<span class="pm-sublink-actions">' + ICONS.external + "</span>";
+                  }
+                  html += "</" + childTag + ">";
+                });
+                html += "</div></div></div>";
+                html += "</div>";
+                return;
+              }
+
               const rawUrl = String(sub.url || "").trim();
               const hasUrl = Boolean(rawUrl && rawUrl !== "#");
-              const subUrl = hasUrl ? sanitizeUrl(rawUrl) : "";
+              const isInternal = hasUrl && !/^(https?:|mailto:|tel:)/i.test(rawUrl);
+              const subUrl = hasUrl ? (isInternal ? rawUrl : sanitizeUrl(rawUrl)) : "";
               const tag = hasUrl ? "a" : "div";
               const attrs = hasUrl
-                ? ' href="' + escapeHtml(subUrl) + '" target="_blank" rel="noopener noreferrer"'
+                ? ' href="' +
+                  escapeHtml(subUrl) +
+                  '"' +
+                  (isInternal ? "" : ' target="_blank" rel="noopener noreferrer"')
                 : "";
 
               html +=
@@ -315,14 +388,16 @@
               html += "</span>";
               if (hasUrl) {
                 html += '<span class="pm-sublink-actions">';
-                html +=
-                  '<button type="button" class="pm-link-more" data-action="share-link" data-url="' +
-                  escapeHtml(subUrl) +
-                  '" data-title="' +
-                  escapeHtml(sub.title || "Sub-tautan") +
-                  '" aria-label="Salin atau bagikan tautan">' +
-                  ICONS.dots +
-                  "</button>";
+                if (!isInternal) {
+                  html +=
+                    '<button type="button" class="pm-link-more" data-action="share-link" data-url="' +
+                    escapeHtml(subUrl) +
+                    '" data-title="' +
+                    escapeHtml(sub.title || "Sub-tautan") +
+                    '" aria-label="Salin atau bagikan tautan">' +
+                    ICONS.dots +
+                    "</button>";
+                }
                 html += ICONS.external;
                 html += "</span>";
               }
@@ -407,6 +482,23 @@
         if (ddId) {
           if (willOpen) openIds.add(ddId);
           else openIds.delete(ddId);
+        }
+      });
+    });
+
+    // Bind nested sub-dropdown (Level 2)
+    container.querySelectorAll('[data-action="toggle-subdropdown"]').forEach(function (triggerBtn) {
+      triggerBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        const subEl = triggerBtn.closest(".pm-subdropdown");
+        if (!subEl) return;
+        const subId = subEl.getAttribute("data-dropdown-id");
+        const willOpen = !subEl.classList.contains("is-open");
+        subEl.classList.toggle("is-open", willOpen);
+        triggerBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        if (subId) {
+          if (willOpen) openIds.add(subId);
+          else openIds.delete(subId);
         }
       });
     });

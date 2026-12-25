@@ -129,7 +129,8 @@
       profile: Object.assign({}, defaults.profile, parsed.profile || {}),
       theme: Object.assign({}, defaults.theme, parsed.theme || {}),
       links: rawLinks.map(normalizeLinkItem),
-      socials: Array.isArray(parsed.socials) ? parsed.socials : defaults.socials
+      socials: Array.isArray(parsed.socials) ? parsed.socials : defaults.socials,
+      cabinet: Array.isArray(parsed.cabinet) ? parsed.cabinet : (defaults.cabinet || [])
     };
   }
 

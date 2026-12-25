@@ -1119,9 +1119,296 @@
     }
   });
 
+  // ---- Cabinet Editor ----
+  const cbUnitSelect = document.getElementById("cb-unit-select");
+  const cbEditorEl = document.getElementById("ed-cabinet-editor");
+  let activeCabinetIdx = 0;
+
+  function renderCabinetEditor() {
+    if (!cbUnitSelect || !cbEditorEl) return;
+    if (!Array.isArray(state.cabinet)) state.cabinet = [];
+    if (state.cabinet.length === 0) {
+      cbUnitSelect.innerHTML = "";
+      cbEditorEl.innerHTML =
+        '<div class="ed-card" style="text-align:center;color:var(--ed-muted);font-size:13px;">Data struktur kabinet kosong. Klik <strong>Reset Default</strong> di tab Publish untuk memuat struktur awal.</div>';
+      return;
+    }
+    if (activeCabinetIdx >= state.cabinet.length) activeCabinetIdx = 0;
+
+    cbUnitSelect.innerHTML = state.cabinet
+      .map(function (u, i) {
+        return (
+          '<option value="' +
+          i +
+          '"' +
+          (i === activeCabinetIdx ? " selected" : "") +
+          ">" +
+          escapeAttr(u.name || u.shortName || "Struktur " + (i + 1)) +
+          "</option>"
+        );
+      })
+      .join("");
+
+    const unit = state.cabinet[activeCabinetIdx];
+    const members = Array.isArray(unit.members) ? unit.members : (unit.members = []);
+    const programs = Array.isArray(unit.programs) ? unit.programs : (unit.programs = []);
+    const missions = Array.isArray(unit.missions) ? unit.missions : (unit.missions = []);
+
+    const membersHtml = members
+      .map(function (m, mIdx) {
+        return (
+          '<div class="ed-subitem-card" data-midx="' +
+          mIdx +
+          '">' +
+          '<div class="ed-subitem-head">' +
+          '<span class="ed-subitem-badge">ANGGOTA #' +
+          (mIdx + 1) +
+          "</span>" +
+          '<button type="button" class="ed-icon-btn is-danger" data-mdelete="1" title="Hapus Anggota">✕</button>' +
+          "</div>" +
+          '<div class="ed-grid-2">' +
+          '<div class="ed-field"><label class="ed-label">Nama Lengkap</label><input class="ed-input" type="text" data-mfield="name" value="' +
+          escapeAttr(m.name || "") +
+          '"></div>' +
+          '<div class="ed-field"><label class="ed-label">Jabatan</label><input class="ed-input" type="text" data-mfield="role" value="' +
+          escapeAttr(m.role || "") +
+          '"></div>' +
+          "</div>" +
+          '<div class="ed-grid-2">' +
+          '<div class="ed-field"><label class="ed-label">NRP (Opsional)</label><input class="ed-input" type="text" data-mfield="nrp" value="' +
+          escapeAttr(m.nrp || "") +
+          '"></div>' +
+          '<div class="ed-field"><label class="ed-label">Motto (Opsional)</label><input class="ed-input" type="text" data-mfield="motto" value="' +
+          escapeAttr(m.motto || "") +
+          '"></div>' +
+          "</div>" +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">' +
+          (m.photoUrl
+            ? '<img src="' +
+              escapeAttr(m.photoUrl) +
+              '" alt="Foto" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--ed-border);">'
+            : "") +
+          '<label class="ed-btn ed-btn--sm" style="cursor:pointer;">' +
+          (m.photoUrl ? "Ganti Foto" : "Unggah Foto") +
+          '<input type="file" accept="image/*" data-mphoto="1" hidden>' +
+          "</label>" +
+          (m.photoUrl
+            ? '<button type="button" class="ed-btn ed-btn--sm ed-btn--danger" data-mphoto-clear="1">Hapus Foto</button>'
+            : "") +
+          "</div></div>"
+        );
+      })
+      .join("");
+
+    const programsHtml = programs
+      .map(function (p, pIdx) {
+        return (
+          '<div class="ed-subitem-card" data-pidx="' +
+          pIdx +
+          '">' +
+          '<div class="ed-subitem-head">' +
+          '<span class="ed-subitem-badge">PROKER / AGENDA #' +
+          (pIdx + 1) +
+          "</span>" +
+          '<button type="button" class="ed-icon-btn is-danger" data-pdelete="1" title="Hapus Proker">✕</button>' +
+          "</div>" +
+          '<div class="ed-grid-2">' +
+          '<div class="ed-field"><label class="ed-label">Kategori</label><select class="ed-select" data-pfield="kind">' +
+          '<option value="Program Kerja"' +
+          (p.kind !== "Agenda" ? " selected" : "") +
+          ">Program Kerja</option>" +
+          '<option value="Agenda"' +
+          (p.kind === "Agenda" ? " selected" : "") +
+          ">Agenda</option>" +
+          "</select></div>" +
+          '<div class="ed-field"><label class="ed-label">Waktu Pelaksanaan</label><input class="ed-input" type="text" data-pfield="time" value="' +
+          escapeAttr(p.time || "") +
+          '"></div>' +
+          "</div>" +
+          '<div class="ed-grid-2">' +
+          '<div class="ed-field"><label class="ed-label">Nama Proker / Agenda</label><input class="ed-input" type="text" data-pfield="title" value="' +
+          escapeAttr(p.title || "") +
+          '"></div>' +
+          '<div class="ed-field"><label class="ed-label">Penanggung Jawab (PIC)</label><input class="ed-input" type="text" data-pfield="pic" value="' +
+          escapeAttr(p.pic || "") +
+          '"></div>' +
+          "</div>" +
+          '<div class="ed-field"><label class="ed-label">Deskripsi Singkat</label><input class="ed-input" type="text" data-pfield="description" value="' +
+          escapeAttr(p.description || "") +
+          '"></div>' +
+          "</div>"
+        );
+      })
+      .join("");
+
+    cbEditorEl.innerHTML =
+      '<div class="ed-card">' +
+      '<h3 class="ed-card-title">Informasi &amp; Visi Misi</h3>' +
+      '<div class="ed-field"><label class="ed-label">Nama Struktur</label><input class="ed-input" type="text" data-ufield="name" value="' +
+      escapeAttr(unit.name || "") +
+      '"></div>' +
+      '<div class="ed-field"><label class="ed-label">Deskripsi Singkat</label><input class="ed-input" type="text" data-ufield="description" value="' +
+      escapeAttr(unit.description || "") +
+      '"></div>' +
+      '<div class="ed-field"><label class="ed-label">Visi</label><textarea class="ed-textarea" data-ufield="vision">' +
+      escapeAttr(unit.vision || "") +
+      "</textarea></div>" +
+      '<div class="ed-field"><label class="ed-label">Misi (1 baris = 1 poin)</label><textarea class="ed-textarea" data-umissions="1">' +
+      escapeAttr(missions.join("\n")) +
+      "</textarea></div>" +
+      "</div>" +
+      '<div class="ed-card">' +
+      '<div class="ed-toolbar" style="margin-bottom:12px;">' +
+      '<h3 class="ed-card-title" style="margin:0;">Pengurus &amp; Anggota (' +
+      members.length +
+      ")</h3>" +
+      '<button id="btn-cb-add-member" type="button" class="ed-btn ed-btn--primary ed-btn--sm">+ Tambah Anggota</button>' +
+      "</div>" +
+      '<div class="ed-subitems-list">' +
+      (membersHtml || '<div style="font-size:12.5px;color:var(--ed-muted);">Belum ada anggota.</div>') +
+      "</div></div>" +
+      '<div class="ed-card">' +
+      '<div class="ed-toolbar" style="margin-bottom:12px;">' +
+      '<h3 class="ed-card-title" style="margin:0;">Program Kerja &amp; Agenda (' +
+      programs.length +
+      ")</h3>" +
+      '<button id="btn-cb-add-proker" type="button" class="ed-btn ed-btn--primary ed-btn--sm">+ Tambah Proker</button>' +
+      "</div>" +
+      '<div class="ed-subitems-list">' +
+      (programsHtml || '<div style="font-size:12.5px;color:var(--ed-muted);">Belum ada program kerja.</div>') +
+      "</div></div>";
+
+    cbEditorEl.querySelectorAll("[data-ufield]").forEach(function (el) {
+      el.addEventListener("input", function () {
+        unit[el.getAttribute("data-ufield")] = el.value;
+        commitChange(true);
+      });
+    });
+
+    const missionsEl = cbEditorEl.querySelector("[data-umissions]");
+    if (missionsEl) {
+      missionsEl.addEventListener("input", function () {
+        unit.missions = missionsEl.value
+          .split(/\r?\n/)
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+        commitChange(true);
+      });
+    }
+
+    const addMemBtn = document.getElementById("btn-cb-add-member");
+    if (addMemBtn) {
+      addMemBtn.addEventListener("click", function () {
+        members.push({
+          id: Store.generateId("mem"),
+          name: "Nama Anggota Baru",
+          role: "Anggota",
+          nrp: "",
+          motto: "",
+          photoUrl: ""
+        });
+        renderCabinetEditor();
+        commitChange(true);
+      });
+    }
+
+    const addProkBtn = document.getElementById("btn-cb-add-proker");
+    if (addProkBtn) {
+      addProkBtn.addEventListener("click", function () {
+        programs.push({
+          kind: "Program Kerja",
+          title: "Program Kerja Baru",
+          time: "",
+          pic: "",
+          description: ""
+        });
+        renderCabinetEditor();
+        commitChange(true);
+      });
+    }
+
+    cbEditorEl.querySelectorAll("[data-midx]").forEach(function (card) {
+      const mIdx = Number(card.getAttribute("data-midx"));
+      card.querySelectorAll("[data-mfield]").forEach(function (inp) {
+        inp.addEventListener("input", function () {
+          members[mIdx][inp.getAttribute("data-mfield")] = inp.value;
+          commitChange(true);
+        });
+      });
+      const mDel = card.querySelector("[data-mdelete]");
+      if (mDel) {
+        mDel.addEventListener("click", function () {
+          members.splice(mIdx, 1);
+          renderCabinetEditor();
+          commitChange(true);
+        });
+      }
+      const mPhoto = card.querySelector("[data-mphoto]");
+      if (mPhoto) {
+        mPhoto.addEventListener("change", function (ev) {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (rEv) {
+            const img = new Image();
+            img.onload = function () {
+              const maxSide = 220;
+              const ratio = Math.min(maxSide / img.width, maxSide / img.height, 1);
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.round(img.width * ratio);
+              canvas.height = Math.round(img.height * ratio);
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              members[mIdx].photoUrl = canvas.toDataURL("image/jpeg", 0.82);
+              renderCabinetEditor();
+              commitChange(true);
+              showToast("Foto anggota diperbarui");
+            };
+            img.src = rEv.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      const mClear = card.querySelector("[data-mphoto-clear]");
+      if (mClear) {
+        mClear.addEventListener("click", function () {
+          members[mIdx].photoUrl = "";
+          renderCabinetEditor();
+          commitChange(true);
+        });
+      }
+    });
+
+    cbEditorEl.querySelectorAll("[data-pidx]").forEach(function (card) {
+      const pIdx = Number(card.getAttribute("data-pidx"));
+      card.querySelectorAll("[data-pfield]").forEach(function (inp) {
+        const evt = inp.tagName === "SELECT" ? "change" : "input";
+        inp.addEventListener(evt, function () {
+          programs[pIdx][inp.getAttribute("data-pfield")] = inp.value;
+          commitChange(true);
+        });
+      });
+      const pDel = card.querySelector("[data-pdelete]");
+      if (pDel) {
+        pDel.addEventListener("click", function () {
+          programs.splice(pIdx, 1);
+          renderCabinetEditor();
+          commitChange(true);
+        });
+      }
+    });
+  }
+
+  if (cbUnitSelect) {
+    cbUnitSelect.addEventListener("change", function () {
+      activeCabinetIdx = Number(cbUnitSelect.value) || 0;
+      renderCabinetEditor();
+    });
+  }
+
   function hydrateAll() {
     syncProfileForm();
     renderLinksEditor();
+    renderCabinetEditor();
     renderSocialsEditor();
     renderPresetGrid();
     syncThemeForm();

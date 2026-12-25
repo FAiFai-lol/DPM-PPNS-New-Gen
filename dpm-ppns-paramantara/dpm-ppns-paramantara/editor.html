@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/theme.css?v=20261217">
-  <link rel="stylesheet" href="styles/editor.css?v=20261217">
+  <link rel="stylesheet" href="styles/theme.css?v=20261225b">
+  <link rel="stylesheet" href="styles/editor.css?v=20261225b">
 </head>
 <body>
   <header class="ed-header">
@@ -41,6 +41,7 @@
       <nav class="ed-tabs" role="tablist">
         <button type="button" class="ed-tab is-active" data-tab="profile">Profil</button>
         <button type="button" class="ed-tab" data-tab="links">Tautan</button>
+        <button type="button" class="ed-tab" data-tab="cabinet">Kabinet</button>
         <button type="button" class="ed-tab" data-tab="socials">Sosial</button>
         <button type="button" class="ed-tab" data-tab="theme">Tema</button>
         <button type="button" class="ed-tab" data-tab="publish">Publish</button>
@@ -150,6 +151,24 @@
           </div>
         </div>
         <div id="ed-links-list" class="ed-links-list"></div>
+      </div>
+
+      <!-- TAB: KABINET -->
+      <div id="tab-cabinet" class="ed-section">
+        <div class="ed-card">
+          <div class="ed-toolbar">
+            <div>
+              <h2 class="ed-card-title">Struktur Kabinet, Anggota &amp; Proker</h2>
+              <p class="ed-card-desc" style="margin-bottom:0;">Kelola profil BPI, 6 Komisi, dan 3 Biro beserta foto anggota dan daftar proker untuk halaman <code>kabinet.html</code>.</p>
+            </div>
+            <a class="ed-btn ed-btn--primary ed-btn--sm" href="kabinet.html" target="_blank" rel="noopener noreferrer">Buka Halaman Kabinet ↗</a>
+          </div>
+          <div class="ed-field" style="margin-top:14px;">
+            <label class="ed-label" for="cb-unit-select">Pilih Struktur (BPI / Komisi / Biro)</label>
+            <select id="cb-unit-select" class="ed-select"></select>
+          </div>
+        </div>
+        <div id="ed-cabinet-editor" class="ed-links-list"></div>
       </div>
 
       <!-- TAB: SOSIAL -->
@@ -319,12 +338,12 @@
 
   <div id="pm-toast" class="pm-toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=20261217"></script>
-  <script src="scripts/store.js?v=20261217"></script>
-  <script src="scripts/view.js?v=20261217"></script>
+  <script src="data.js?v=20261225b"></script>
+  <script src="scripts/store.js?v=20261225b"></script>
+  <script src="scripts/view.js?v=20261225b"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=20261217"></script>
-  <script src="scripts/cloud.js?v=20261217"></script>
-  <script src="scripts/editor.js?v=20261217"></script>
+  <script src="supabase-config.js?v=20261225b"></script>
+  <script src="scripts/cloud.js?v=20261225b"></script>
+  <script src="scripts/editor.js?v=20261225b"></script>
 </body>
 </html>

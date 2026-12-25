@@ -790,6 +790,58 @@ body {
   font-style: italic;
 }
 
+/* Nested Sub-Dropdown (Level 2: Komisi 1-6, Biro HK-Medinfo) */
+.pm-subdropdown {
+  display: flex;
+  flex-direction: column;
+}
+
+.pm-subdropdown-trigger {
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pm-subdropdown-chevron {
+  flex-shrink: 0;
+  color: var(--pm-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, color 0.15s ease;
+}
+
+.pm-subdropdown.is-open .pm-subdropdown-chevron {
+  transform: rotate(180deg);
+  color: var(--pm-accent);
+}
+
+.pm-subdropdown-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.pm-subdropdown.is-open .pm-subdropdown-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.pm-subdropdown-panel-inner {
+  overflow: hidden;
+}
+
+.pm-subdropdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 4px 4px 12px;
+  margin-left: 12px;
+  border-left: 1.5px dashed color-mix(in srgb, var(--pm-accent-2) 40%, transparent);
+}
+
 /* Footer */
 .pm-footer {
   margin-top: 36px;
