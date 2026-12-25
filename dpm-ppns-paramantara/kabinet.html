@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Struktur Parlemen &amp; Pengurus — DPM PPNS</title>
+  <link rel="icon" type="image/png" href="assets/logo-paramantara.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/theme.css?v=20261225c">
+  <link rel="stylesheet" href="styles/kabinet.css?v=20261225c">
+</head>
+<body>
+  <div id="kabinet-shell" class="pm-page-shell kb-shell">
+    <div class="pm-decor-layer" aria-hidden="true">
+      <div class="pm-decor-orb pm-decor-orb--1"></div>
+      <div class="pm-decor-orb pm-decor-orb--2"></div>
+      <div class="pm-decor-ring"></div>
+    </div>
+
+    <div class="kb-wrap">
+      <nav class="kb-nav">
+        <a class="kb-back" href="index.html">← Beranda</a>
+        <div class="kb-nav-brand">
+          <img id="kb-nav-logo" src="assets/logo-paramantara.png" alt="Logo Parlemen">
+          <span id="kb-nav-title">DPM PPNS</span>
+        </div>
+      </nav>
+
+      <header class="kb-hero">
+        <h1 id="kb-hero-title" class="kb-hero-title">Struktur Parlemen</h1>
+        <p id="kb-hero-sub" class="kb-hero-sub"></p>
+      </header>
+
+      <div id="kb-filters" class="kb-filters" role="tablist" aria-label="Filter Struktur"></div>
+      <main id="kb-units" class="kb-units-stack"></main>
+    </div>
+  </div>
+
+  <script src="data.js?v=20261225c"></script>
+  <script src="scripts/store.js?v=20261225c"></script>
+  <script src="scripts/view.js?v=20261225c"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=20261225c"></script>
+  <script src="scripts/cloud.js?v=20261225c"></script>
+  <script src="scripts/kabinet.js?v=20261225c"></script>
+</body>
+</html>
